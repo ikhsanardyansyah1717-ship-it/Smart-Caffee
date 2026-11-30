@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="icon" type="image/png" sizes="256x256" href="{{ asset('favicon.png') }}?v=20261130d">
+    <link rel="alternate icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261130d">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - Quattro Coffee</title>
@@ -10,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
           rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('css/admin-login.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-login.css') }}?v=20261130-background-design-2">
 </head>
 <body>
 
@@ -127,6 +129,7 @@
 
 </div>
 
+<script src="{{ asset('js/notifications.js') }}?v=20261130-auto-dismiss-4s"></script>
 <script src="{{ asset('js/admin-login.js') }}"></script>
 </body>
 </html>

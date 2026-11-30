@@ -3091,54 +3091,44 @@ function togglePassword(
    DOM READY
    ========================================================= */
 
-let customerHomeEntryTimer = null;
+function finishCustomerHomeLoading() {
+    if (document.documentElement.classList.contains('quattro-home-loader-seen')) return;
+    const loader = document.getElementById('customer-home-loading');
+    if (!loader || loader.dataset.finishing === 'true') return;
+    loader.dataset.finishing = 'true';
 
-function replayCustomerHomeEntry() {
-    const page = document.getElementById('quick-cart-bar')?.closest('.app-container');
-    if (!page) return;
-    page.classList.add('quattro-home-entry-pending');
-    window.clearTimeout(customerHomeEntryTimer);
-    customerHomeEntryTimer = window.setTimeout(() => {
-        page.classList.remove('quattro-home-entry-pending');
-    }, 900);
+    const visibleImages = Array.from(document.querySelectorAll('.app-container img')).filter(image => {
+        const rect = image.getBoundingClientRect();
+        return rect.bottom >= 0 && rect.top <= window.innerHeight + 160;
+    });
+    const imageReady = visibleImages.map(image => {
+        if (image.complete) return Promise.resolve();
+        if (typeof image.decode === 'function') return image.decode().catch(() => {});
+        return new Promise(resolve => {
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', resolve, { once: true });
+        });
+    });
+    const fontsReady = document.fonts?.ready || Promise.resolve();
+    const minimumVisibleMs = 1600;
+    const startedAt = Number(loader.dataset.startedAt) || performance.now();
+
+    Promise.race([
+        Promise.all([fontsReady, ...imageReady]),
+        new Promise(resolve => window.setTimeout(resolve, 1200))
+    ]).then(() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            const remaining = Math.max(0, minimumVisibleMs - (performance.now() - startedAt));
+            window.setTimeout(() => loader.classList.add('is-hidden'), remaining + 220);
+        }));
+    });
 }
-
-window.addEventListener('pageshow', event => {
-    if (!event.persisted) return;
-    const navigationLoader = document.getElementById('checkout-navigation-loading');
-    if (navigationLoader) navigationLoader.hidden = true;
-    const quickCartBar = document.getElementById('quick-cart-bar');
-    if (quickCartBar) {
-        quickCartBar.dataset.busy = 'false';
-        const checkoutLabel = quickCartBar.querySelector('.quick-cart-checkout');
-        if (checkoutLabel) {
-            checkoutLabel.removeAttribute('aria-busy');
-            checkoutLabel.innerHTML = checkoutLabel.dataset.originalHtml || 'Checkout <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
-        }
-    }
-    replayCustomerHomeEntry();
-});
 
 document.addEventListener(
     'DOMContentLoaded',
     function () {
 
         loadCustomerState();
-
-        const quickCartBar = document.getElementById('quick-cart-bar');
-        quickCartBar?.addEventListener('click', event => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            if (quickCartBar.dataset.busy === 'true') return;
-            quickCartBar.dataset.busy = 'true';
-            const checkoutLabel = quickCartBar.querySelector('.quick-cart-checkout');
-            if (checkoutLabel) {
-                if (!checkoutLabel.dataset.originalHtml) checkoutLabel.dataset.originalHtml = checkoutLabel.innerHTML;
-                checkoutLabel.setAttribute('aria-busy', 'true');
-                checkoutLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>MEMBUKA…</span>';
-            }
-            const navigationLoader = document.getElementById('checkout-navigation-loading');
-            if (navigationLoader) navigationLoader.hidden = false;
-        });
 
         const detailModal = document.getElementById('product-detail-modal');
         detailModal?.addEventListener('click', event => {
@@ -3160,7 +3150,7 @@ document.addEventListener(
 
         initPaymentUI();
 
-        replayCustomerHomeEntry();
+        finishCustomerHomeLoading();
 
     }
 );

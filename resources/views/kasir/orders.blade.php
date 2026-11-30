@@ -909,13 +909,6 @@ body.modal-open {
 
 
 {{-- Notifikasi proses pembayaran dan meja --}}
-@if(session('success'))
-    <div class="alert alert-success">
-        <i class="fa-solid fa-circle-check"></i>
-        {{ session('success') }}
-    </div>
-@endif
-
 @if(session('error'))
     <div class="alert alert-danger">
         <i class="fa-solid fa-circle-exclamation"></i>
@@ -1190,7 +1183,7 @@ body.modal-open {
                                     </span>
                                 @else
                                     <button type="button" class="table-action order-action-button payment-action is-wide"
-                                        onclick="openConfirmPayment({{ $order->id }}, @js($order->order_number), {{ (float) $order->total }}, @js($order->payment && $order->payment->status === 'Pending' ? $order->payment->payment_method : null), @js($order->items->map(fn ($item) => ['name' => $item->product_name, 'quantity' => $item->quantity, 'subtotal' => (float) $item->subtotal])->values()), @js($order->created_at->format('d/m/Y H:i')), @js($order->customer_name), @js($order->table_number ?: 'Take Away'), @js($order->payment?->payment_method === 'Bank Transfer' && $order->payment?->transfer_proof_path ? route('kasir.orders.transfer-proof', $order->id, false) : null))">
+                                        onclick="openConfirmPayment({{ $order->id }}, @js($order->order_number), {{ (float) $order->total }}, @js($order->payment && $order->payment->status === 'Pending' ? $order->payment->payment_method : null), @js($order->items->map(fn ($item) => ['name' => $item->product_name, 'quantity' => $item->quantity, 'subtotal' => (float) $item->subtotal])->values()), @js($order->created_at->format('d/m/Y H:i')), @js($order->customer_name), @js($order->table_number ?: 'Take Away'), @js($order->payment?->payment_method === 'Bank Transfer' && $order->payment?->transfer_proof_path ? route('kasir.orders.transfer-proof', $order->id, false) : null), @js(strtolower((string) $order->user?->role) === 'kasir'), @js($order->payment?->bank_account_snapshot))">
                                         <i class="fa-solid fa-check"></i>
                                         {{ $order->payment?->status === 'Pending' ? 'Lihat & Konfirmasi' : 'Konfirmasi' }}
                                     </button>
@@ -1302,6 +1295,26 @@ body.modal-open {
                 <strong id="confirmedMethodText"></strong>
                 <small style="display:block;margin-top:4px;color:#52745a;">Pastikan pembayaran sudah diterima sebelum menekan konfirmasi.</small>
             </div>
+            <section id="cashierBankAccountPanel" hidden style="margin:0 0 16px;padding:15px;border:1px solid #eadfd3;border-radius:14px;background:#fffaf5;">
+                <strong style="display:block;margin-bottom:10px;color:#493524;">Rekening tujuan transfer</strong>
+                <label id="cashierBankAccountSelectWrap" style="display:flex;flex-direction:column;gap:7px;color:#6f5a49;font-size:13px;font-weight:650;">
+                    Pilih bank yang digunakan
+                    <select name="bank_account_id" id="cashierBankAccountSelect" onchange="updateCashierBankAccountDetails()" style="width:100%;min-height:46px;padding:0 12px;border:1px solid #eadfd3;border-radius:11px;background:#fff;color:#3b2b20;font-size:14px;">
+                        <option value="">-- Pilih rekening bank --</option>
+                        @foreach($bankAccounts as $account)
+                            <option value="{{ $account['id'] }}">{{ $account['bank_name'] }} · {{ $account['bank_account_number'] }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <div id="cashierBankAccountDetails" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;padding:12px;border-radius:10px;background:#f6eee4;color:#574330;">
+                    <div><small style="display:block;color:#8a7461;">Bank</small><strong id="cashierBankName">Pilih rekening tujuan</strong></div>
+                    <div><small style="display:block;color:#8a7461;">Nomor rekening</small><strong id="cashierBankNumber">—</strong></div>
+                    <div><small style="display:block;color:#8a7461;">Atas nama</small><strong id="cashierBankHolder">—</strong></div>
+                </div>
+                @if(empty($bankAccounts))
+                    <small style="display:block;margin-top:9px;color:#a34b36;">Belum ada rekening tersedia. Tambahkan rekening di Pengaturan sebelum menerima transfer.</small>
+                @endif
+            </section>
             <small id="paymentInstruction" style="display:block;margin:-7px 0 16px;color:#806f61;">Periksa metode dan jumlah pembayaran sebelum konfirmasi.</small>
 
             <section id="cashierQrisPanel" hidden aria-live="polite" style="margin:0 0 16px;padding:18px;border:1px solid #eadfd3;border-radius:16px;background:#fffaf5;text-align:center;">
@@ -1415,6 +1428,7 @@ body.modal-open {
                         <select name="payment_method" required>
                             <option value="Cash">Cash</option>
                             <option value="QRIS">QRIS</option>
+                            <option value="Bank Transfer">Transfer Bank</option>
                         </select>
                     </label>
                 </div>
@@ -1596,6 +1610,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let cashierQrisPollTimer = null;
     let cashierQrisBusy = false;
     let cashierQrisChecking = false;
+    let activeCashierBankSnapshot = null;
+    const cashierBankAccounts = @json($bankAccounts);
 
     function openFinishTableModal(orderId, tableNumber, actionUrl) {
         const modal = document.getElementById('finishTableModal');
@@ -1614,7 +1630,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open');
     }
 
-    function openConfirmPayment(orderId, orderNumber, total, existingMethod = null, items = [], orderDate = '', customerName = '', tableNumber = '', transferProofUrl = '') {
+    function openConfirmPayment(orderId, orderNumber, total, existingMethod = null, items = [], orderDate = '', customerName = '', tableNumber = '', transferProofUrl = '', cashierCreatedOrder = false, bankAccountSnapshot = null) {
         stopCashierQrisPolling();
         cashierQrisOrderId = orderId;
         resetCashierQrisPanel();
@@ -1636,7 +1652,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const proofMissing = document.getElementById('transferProofMissing');
 
         const hasTransferProof = Boolean(transferProofUrl);
-        const showTransferProof = existingMethod === 'Bank Transfer' || hasTransferProof;
+        method.dataset.cashierCreated = cashierCreatedOrder ? 'true' : 'false';
+        activeCashierBankSnapshot = bankAccountSnapshot && typeof bankAccountSnapshot === 'object' ? bankAccountSnapshot : null;
+        const showTransferProof = (existingMethod === 'Bank Transfer' && !cashierCreatedOrder) || hasTransferProof;
         proofPreview.hidden = !showTransferProof;
         proofImage.hidden = !hasTransferProof;
         proofMissing.hidden = hasTransferProof;
@@ -1668,6 +1686,7 @@ document.addEventListener('DOMContentLoaded', function () {
         submitButton.querySelector('span').textContent = existingMethod ? 'Konfirmasi Pembayaran' : 'Konfirmasi & Bayar';
         document.getElementById('changePreview').textContent = '';
         document.getElementById('changePreview').style.color = '#806f61';
+        document.getElementById('cashierBankAccountSelect').value = '';
         toggleCashInput();
         detailMeta.textContent = `${orderDate || 'Tanggal tidak tersedia'} · ${escapeOrderText(customerName || 'Pelanggan')} · ${escapeOrderText(tableNumber || 'Take Away')} · ${formatRupiah(confirmPaymentTotalValue)}`;
         detailItems.innerHTML = items.length
@@ -1698,6 +1717,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const instruction = document.getElementById('paymentInstruction');
         const submitButton = document.getElementById('confirmPaymentSubmit');
         const qrisPanel = document.getElementById('cashierQrisPanel');
+        updateCashierBankAccountDetails();
 
         if (method === 'Cash') {
             stopCashierQrisPolling();
@@ -1714,6 +1734,8 @@ document.addEventListener('DOMContentLoaded', function () {
             preview.textContent = '';
             instruction.textContent = method === 'QRIS'
                 ? 'Pelanggan memindai QR Midtrans. Pembayaran akan diverifikasi otomatis.'
+                : method === 'Bank Transfer'
+                    ? 'Pastikan dana transfer sudah diterima sebelum mengonfirmasi pembayaran.'
                 : 'Pilih metode dan periksa total pembayaran sebelum konfirmasi.';
             if (method === 'QRIS') {
                 submitButton.hidden = true;
@@ -1729,6 +1751,30 @@ document.addEventListener('DOMContentLoaded', function () {
                 submitButton.hidden = false;
             }
         }
+    }
+
+    function updateCashierBankAccountDetails() {
+        const method = document.getElementById('paymentMethod');
+        const panel = document.getElementById('cashierBankAccountPanel');
+        const selectWrap = document.getElementById('cashierBankAccountSelectWrap');
+        const select = document.getElementById('cashierBankAccountSelect');
+        const isBankTransfer = method?.value === 'Bank Transfer';
+        const cashierOrderNeedsChoice = isBankTransfer && !activeCashierBankSnapshot;
+
+        panel.hidden = !isBankTransfer;
+        selectWrap.hidden = !cashierOrderNeedsChoice;
+        select.disabled = !cashierOrderNeedsChoice;
+        select.required = cashierOrderNeedsChoice;
+
+        let account = activeCashierBankSnapshot;
+        if (!account && cashierOrderNeedsChoice) {
+            account = cashierBankAccounts.find(item => String(item.id) === String(select.value)) || null;
+        }
+        if (!account && isBankTransfer) account = cashierBankAccounts[0] || null;
+
+        document.getElementById('cashierBankName').textContent = account?.bank_name || 'Pilih rekening tujuan';
+        document.getElementById('cashierBankNumber').textContent = account?.bank_account_number || '—';
+        document.getElementById('cashierBankHolder').textContent = account?.bank_account_holder || '—';
     }
 
     function resetCashierQrisPanel() {

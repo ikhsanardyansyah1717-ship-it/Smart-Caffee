@@ -316,3 +316,4 @@ Route::middleware(['auth', 'role:kasir'])
 
 
 
+

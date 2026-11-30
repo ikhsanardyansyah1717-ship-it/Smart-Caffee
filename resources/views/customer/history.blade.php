@@ -345,7 +345,7 @@
     window.quattroFavoriteIds = @json($favoriteIds);
     window.quattroProducts = @json($products);
 </script>
-<script src="{{ asset('js/customer.js') }}?v=20261128-history-reorder"></script>
+<script src="{{ asset('js/customer.js') }}?v=20261130-customer-navigation-fast"></script>
 @endpush
 
 

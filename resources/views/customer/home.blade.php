@@ -4,7 +4,39 @@
 
 @section('content')
 
-<div class="app-container quattro-home-entry-pending">
+<script>
+    (() => {
+        try {
+            const key = 'quattro_customer_home_loader_seen';
+            if (sessionStorage.getItem(key) === '1') {
+                document.documentElement.classList.add('quattro-home-loader-seen');
+            } else {
+                sessionStorage.setItem(key, '1');
+            }
+        } catch (_) {}
+    })();
+</script>
+
+<div id="customer-home-loading" class="customer-home-loading" role="status" aria-live="polite" aria-label="Menyiapkan halaman Quattro Coffee">
+    <div class="customer-home-loading__content">
+        <span class="customer-home-loading__logo"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
+        <strong>QUATTRO</strong>
+        <small class="customer-home-loading__brand-caption">COFFEE</small>
+        <span class="customer-home-loading__caption">Menyiapkan menu favoritmu</span>
+        <span class="customer-home-loading__progress" aria-hidden="true"><i></i></span>
+    </div>
+</div>
+<script>
+    const loaderStartedAt = performance.now();
+    const homeLoader = document.getElementById('customer-home-loading');
+    if (homeLoader) homeLoader.dataset.startedAt = String(loaderStartedAt);
+    window.setTimeout(() => {
+        const loader = document.getElementById('customer-home-loading');
+        if (loader) loader.classList.add('is-hidden');
+    }, 8000);
+</script>
+
+<div class="app-container customer-home-page">
 
     {{-- =====================================================
         TOAST
@@ -317,23 +349,6 @@
         </span>
     </a>
 
-    <div id="checkout-navigation-loading" class="checkout-navigation-loading" hidden role="status" aria-live="polite">
-        <div class="checkout-navigation-card">
-            <div class="checkout-loader-brand">
-                <span class="checkout-loader-logo"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
-                <span><strong>QUATTRO</strong><small>COFFEE</small></span>
-            </div>
-            <div class="checkout-loader-cup" aria-hidden="true">
-                <span class="checkout-loader-orbit"></span>
-                <i class="fa-solid fa-mug-hot"></i>
-            </div>
-            <strong class="checkout-loader-title">Menyiapkan keranjang</strong>
-            <small class="checkout-loader-caption">Sebentar ya, pesananmu sedang disiapkan.</small>
-            <div class="checkout-loader-progress" aria-hidden="true"><span></span></div>
-            <span class="checkout-loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        </div>
-    </div>
-
     <div id="product-detail-modal" class="product-detail-modal" aria-hidden="true">
         <div class="product-detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-product-name">
             <button type="button" class="detail-close" onclick="closeProductDetail()" aria-label="Tutup detail menu">
@@ -372,100 +387,42 @@
 
 @push('styles')
 <style>
-    .quattro-home-entry-pending .quattro-header,
-    .quattro-home-entry-pending .quattro-greeting,
-    .quattro-home-entry-pending .quattro-promo-slider,
-    .quattro-home-entry-pending .quattro-promo-dots,
-    .quattro-home-entry-pending .search-box,
-    .quattro-home-entry-pending .category-section-heading,
-    .quattro-home-entry-pending .categories-grid,
-    .quattro-home-entry-pending .menu-section-heading,
-    .quattro-home-entry-pending #main-menu-list {
-        opacity: 0;
-        animation: quattroCustomerHomeEnter .42s ease-out forwards;
+    .customer-home-page {
+        background-color: #fbf8f2;
+        background-image:
+            url('{{ asset('images/customer-home-pattern.svg') }}?v=20261130b'),
+            linear-gradient(180deg, #fffdf9 0%, #fbf8f2 44%, #f8f4ed 100%);
+        background-size: 100% 1500px, 100% 100%;
+        background-position: center top;
+        background-repeat: repeat-y, no-repeat;
     }
-    .quattro-home-entry-pending .quattro-greeting { animation-delay: .04s; }
-    .quattro-home-entry-pending .quattro-promo-slider { animation-delay: .08s; }
-    .quattro-home-entry-pending .quattro-promo-dots { animation-delay: .1s; }
-    .quattro-home-entry-pending .search-box { animation-delay: .12s; }
-    .quattro-home-entry-pending .category-section-heading,
-    .quattro-home-entry-pending .categories-grid { animation-delay: .16s; }
-    .quattro-home-entry-pending .menu-section-heading,
-    .quattro-home-entry-pending #main-menu-list { animation-delay: .2s; }
-    .quattro-home-entry-pending #quick-cart-bar:not([hidden]) {
-        animation: quattroCartBarReveal .3s ease-out .56s both;
-    }
-    @keyframes quattroCustomerHomeEnter {
-        from { opacity: 0; transform: translateY(9px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes quattroCartBarReveal {
-        from { opacity: 0; visibility: hidden; transform: translateY(18px); }
-        to { opacity: 1; visibility: visible; transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .quattro-home-entry-pending .quattro-header,
-        .quattro-home-entry-pending .quattro-greeting,
-        .quattro-home-entry-pending .quattro-promo-slider,
-        .quattro-home-entry-pending .quattro-promo-dots,
-        .quattro-home-entry-pending .search-box,
-        .quattro-home-entry-pending .category-section-heading,
-        .quattro-home-entry-pending .categories-grid,
-        .quattro-home-entry-pending .menu-section-heading,
-        .quattro-home-entry-pending #main-menu-list,
-        .quattro-home-entry-pending .quick-cart-bar:not([hidden]) { animation: none; opacity: 1; visibility: visible; transform: none; }
-    }
-    .checkout-navigation-loading[hidden] { display: none !important; }
-    .checkout-navigation-loading {
+    .customer-home-loading {
         position: fixed;
         inset: 0;
-        z-index: 10050;
+        z-index: 11000;
         display: grid;
         place-items: center;
-        padding: 20px;
-        background: radial-gradient(circle at 50% 44%, rgba(252, 244, 233, .68), rgba(39, 25, 14, .42));
-        backdrop-filter: blur(7px);
-        -webkit-backdrop-filter: blur(7px);
-        animation: checkoutNavFadeIn .22s ease-out both;
+        padding: 24px;
+        background: radial-gradient(ellipse at 50% 44%, #fffdf9 0%, #f8f2e9 48%, #efe3d3 100%);
+        color: #392719;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .22s ease, visibility .22s ease;
     }
-    .checkout-navigation-card {
-        display: grid;
-        justify-items: center;
-        gap: 8px;
-        width: min(290px, calc(100vw - 48px));
-        padding: 20px 22px 17px;
-        border: 1px solid rgba(255,255,255,.85);
-        border-radius: 22px;
-        background: linear-gradient(155deg, #fffefa, #f8efe4);
-        color: #352417;
-        box-shadow: 0 22px 60px rgba(37, 25, 15, .25), 0 4px 14px rgba(100, 61, 24, .08);
-        animation: checkoutNavCardIn .32s cubic-bezier(.2,.8,.2,1) both;
-    }
-    .checkout-loader-brand { display:flex; align-items:center; gap:8px; justify-self:start; width:100%; padding-bottom:12px; border-bottom:1px solid #eee2d4; }
-    .checkout-loader-logo { display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#75400d; color:#fff9ef; font-size:13px; box-shadow:0 4px 9px rgba(89,49,12,.18); }
-    .checkout-loader-brand>span:last-child { display:grid; gap:2px; }
-    .checkout-loader-brand strong { color:#392719; font-size:10px; letter-spacing:1.3px; }
-    .checkout-loader-brand small { color:#a17d5b; font-size:7px; letter-spacing:2px; }
-    .checkout-loader-cup { position:relative; display:grid; place-items:center; width:66px; height:66px; margin:5px 0 2px; border-radius:50%; background:radial-gradient(circle, #fff 0 47%, #f3e5d4 48% 100%); color:#874b13; font-size:24px; box-shadow:inset 0 0 0 1px rgba(136,84,33,.08), 0 7px 18px rgba(89,49,12,.1); }
-    .checkout-loader-orbit { position:absolute; inset:-5px; border:2px solid transparent; border-top-color:#a55b1e; border-right-color:#dfbd91; border-radius:50%; animation:checkoutNavSpin 1.05s cubic-bezier(.55,.1,.45,.9) infinite; }
-    .checkout-loader-cup>i { animation:checkoutCupBob 1.2s ease-in-out infinite; }
-    .checkout-loader-title { margin-top:3px; color:#392719; font-size:14px; letter-spacing:.1px; }
-    .checkout-loader-caption { color:#88735f; font-size:10px; text-align:center; }
-    .checkout-loader-progress { position:relative; width:100%; height:3px; margin-top:8px; overflow:hidden; border-radius:99px; background:#ecdfd0; }
-    .checkout-loader-progress>span { position:absolute; inset:0 auto 0 -42%; width:42%; border-radius:inherit; background:linear-gradient(90deg,#a45a1c,#d5a368); animation:checkoutProgressSweep 1.15s ease-in-out infinite; }
-    .checkout-loader-dots { display:flex; gap:4px; height:5px; margin-top:1px; }
-    .checkout-loader-dots i { width:4px; height:4px; border-radius:50%; background:#98602f; opacity:.35; animation:checkoutDotPulse .9s ease-in-out infinite; }
-    .checkout-loader-dots i:nth-child(2) { animation-delay:.12s; }
-    .checkout-loader-dots i:nth-child(3) { animation-delay:.24s; }
-    @keyframes checkoutNavSpin { to { transform: rotate(360deg); } }
-    @keyframes checkoutCupBob { 0%,100% { transform:translateY(1px) rotate(-3deg); } 50% { transform:translateY(-2px) rotate(3deg); } }
-    @keyframes checkoutProgressSweep { 0% { transform:translateX(0); } 100% { transform:translateX(340%); } }
-    @keyframes checkoutDotPulse { 0%,80%,100% { opacity:.28; transform:scale(.8); } 40% { opacity:1; transform:scale(1); } }
-    @keyframes checkoutNavFadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes checkoutNavCardIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .customer-home-loading.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .quattro-home-loader-seen .customer-home-loading { display: none !important; }
+    .customer-home-loading__content { display: grid; justify-items: center; align-content: center; gap: 7px; width: min(300px, calc(100vw - 48px)); text-align: center; animation: customerHomeContentIn .45s ease-out both; }
+    .customer-home-loading__logo { position: relative; display: grid; place-items: center; width: 82px; height: 82px; margin-bottom: 17px; border: 1px solid rgba(140, 86, 35, .15); border-radius: 28px; background: linear-gradient(145deg, #fffdfa, #f3e5d4); color: #75400d; font-size: 31px; box-shadow: 0 12px 35px rgba(69, 43, 22, .11), inset 0 0 0 6px rgba(255,255,255,.65); animation: customerHomeLogoPulse 1.6s ease-in-out infinite; }
+    .customer-home-loading__content strong { font-size: 19px; letter-spacing: 3px; }
+    .customer-home-loading__brand-caption { margin-top: -5px; color: #9b8065; font-size: 9px; letter-spacing: 4px; }
+    .customer-home-loading__caption { margin-top: 17px; color: #8a7461; font-size: 13px; }
+    .customer-home-loading__progress { position: relative; width: 148px; height: 3px; margin-top: 15px; overflow: hidden; border-radius: 999px; background: #e7d9c8; }
+    .customer-home-loading__progress i { position: absolute; inset: 0 auto 0 -42%; width: 42%; border-radius: inherit; background: linear-gradient(90deg, #a45a1c, #d8ad7c); animation: customerHomeProgress 1s ease-in-out infinite; }
+    @keyframes customerHomeContentIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes customerHomeLogoPulse { 50% { transform: translateY(-4px) scale(1.035); box-shadow: 0 17px 38px rgba(69, 43, 22, .15), inset 0 0 0 6px rgba(255,255,255,.65); } }
+    @keyframes customerHomeProgress { to { transform: translateX(340%); } }
     @media (prefers-reduced-motion: reduce) {
-        .checkout-navigation-loading, .checkout-navigation-card { animation: none; }
-        .checkout-loader-orbit, .checkout-loader-cup>i, .checkout-loader-progress>span, .checkout-loader-dots i { animation: none; }
+        .customer-home-loading__content, .customer-home-loading__logo, .customer-home-loading__progress i { animation: none; }
     }
 </style>
 @endpush
@@ -499,7 +456,7 @@
 </script>
 
 
-<script src="{{ asset('js/customer.js') }}?v=20261128-session-cart-reset"></script>
+<script src="{{ asset('js/customer.js') }}?v=20261130-customer-navigation-fast"></script>
 {{-- =====================================================
     PROMO AUTO SLIDER
 ===================================================== --}}
@@ -578,3 +535,4 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 @endpush
+

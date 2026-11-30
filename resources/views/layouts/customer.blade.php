@@ -2,6 +2,8 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" type="image/png" sizes="256x256" href="{{ asset('favicon.png') }}?v=20261130d">
+    <link rel="alternate icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261130d">
 
     <meta charset="UTF-8">
 
@@ -27,7 +29,7 @@
     {{-- CSS Customer --}}
     <link
         rel="stylesheet"
-       href="{{ asset('css/customer.css') }}?v=20261125-checkout-loading-3"
+       href="{{ asset('css/customer.css') }}?v=20261130-home-background-3"
     >
 
     {{-- CSS tambahan --}}
@@ -44,7 +46,7 @@
 
     <script src="{{ asset('js/customer-language.js') }}?v=6"></script>
 
-<script src="{{ asset('js/notifications.js') }}?v=20261124-notifications"></script>
+<script src="{{ asset('js/notifications.js') }}?v=20261130-auto-dismiss-4s"></script>
     @vite('resources/js/app.js')
 </body>
 

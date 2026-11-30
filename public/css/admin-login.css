@@ -22,8 +22,41 @@ body {
     justify-content: center;
     align-items: center;
     padding: 20px;
-    background: var(--cream);
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+    background:
+        repeating-linear-gradient(135deg, transparent 0 54px, rgba(119, 70, 28, .035) 55px 56px, transparent 57px 110px),
+        radial-gradient(ellipse at 12% 15%, rgba(198, 151, 91, .22), transparent 32%),
+        radial-gradient(ellipse at 88% 84%, rgba(99, 51, 6, .14), transparent 34%),
+        linear-gradient(135deg, #f4eee4 0%, #fbf9f5 48%, #efe5d8 100%);
     color: var(--text);
+}
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+    border: 2px solid rgba(125, 78, 32, .18);
+    border-radius: 50%;
+}
+
+body::before {
+    width: min(70vw, 620px);
+    aspect-ratio: 1;
+    top: -210px;
+    left: -190px;
+    box-shadow: 0 0 0 22px rgba(255, 255, 255, .2), 0 0 0 46px rgba(125, 78, 32, .075), 0 0 0 72px rgba(255, 255, 255, .12);
+}
+
+body::after {
+    width: min(58vw, 500px);
+    aspect-ratio: 1;
+    right: -160px;
+    bottom: -220px;
+    box-shadow: 0 0 0 20px rgba(255, 255, 255, .2), 0 0 0 44px rgba(125, 78, 32, .075), 0 0 0 70px rgba(255, 255, 255, .13);
 }
 
 .login-card {
@@ -36,10 +69,15 @@ body {
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 18px 45px rgba(60, 40, 20, .15);
+    position: relative;
+    z-index: 1;
 }
 
 .left-panel {
-    background: var(--primary);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(145deg, #633306 0%, #713b08 56%, #4a2503 100%);
     color: var(--white);
     display: flex;
     justify-content: center;
@@ -48,8 +86,35 @@ body {
     padding: 40px 25px;
 }
 
+.left-panel::before,
+.left-panel::after {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 231, 199, .3);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.left-panel::before {
+    width: 330px;
+    top: -205px;
+    right: -178px;
+    box-shadow: 0 0 0 20px rgba(255, 238, 213, .08), 0 0 0 42px rgba(255, 238, 213, .055), 0 0 0 68px rgba(255, 238, 213, .035);
+}
+
+.left-panel::after {
+    width: 250px;
+    bottom: -166px;
+    left: -142px;
+    box-shadow: 0 0 0 18px rgba(255, 238, 213, .08), 0 0 0 40px rgba(255, 238, 213, .05);
+}
+
 .logo-box {
     width: 100%;
+    position: relative;
+    z-index: 1;
 }
 
 .logo-img {

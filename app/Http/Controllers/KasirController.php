@@ -13,6 +13,7 @@ use App\Models\Payment;
 use App\Services\MidtransSnapService;
 use App\Services\MidtransPaymentStatusService;
 use App\Services\FinancialReportService;
+use App\Services\SiteSettingsService;
 use Illuminate\Support\Facades\URL;
 
 class KasirController extends Controller
@@ -164,16 +165,18 @@ class KasirController extends Controller
 
         return response()->json(['occupied' => $occupied]);
     }
-    public function orders()
+    public function orders(SiteSettingsService $settings)
     {
         $orders = Order::with([
                 'items',
-                'payment.attempts'
+                'payment.attempts',
+                'user:id,role',
             ])
             ->latest()
             ->get();
 
         $products = $this->products();
+        $bankAccounts = $settings->bankAccounts();
 
 
         /**
@@ -196,7 +199,8 @@ class KasirController extends Controller
         return view('kasir.orders', compact(
             'orders',
             'products',
-            'occupiedTables'
+            'occupiedTables',
+            'bankAccounts'
         ));
     }
 
@@ -292,19 +296,21 @@ class KasirController extends Controller
      * Mengonfirmasi pembayaran customer yang masih Pending atau
      * pembayaran manual kasir yang belum memiliki payment record.
      */
-    public function confirmManualPayment(Request $request, $id)
+    public function confirmManualPayment(Request $request, $id, SiteSettingsService $settings)
     {
         $validated = $request->validate([
             'payment_method' => ['nullable', 'string', 'in:Cash,QRIS,Bank Transfer'],
             'cash_received' => ['nullable', 'numeric', 'min:0'],
+            'bank_account_id' => ['nullable', 'string', 'max:50'],
         ]);
 
         $paymentMethod = $validated['payment_method'] ?? null;
         $cashReceived = (float) ($validated['cash_received'] ?? 0);
+        $bankAccountId = $validated['bank_account_id'] ?? null;
         $cashier = $request->user();
 
         try {
-            DB::transaction(function () use ($id, $paymentMethod, $cashReceived, $cashier) {
+            DB::transaction(function () use ($id, $paymentMethod, $cashReceived, $bankAccountId, $cashier, $settings) {
                 $order = Order::with('items')->whereKey($id)->lockForUpdate()->firstOrFail();
                 $payment = $order->payment()->lockForUpdate()->first();
 
@@ -320,7 +326,10 @@ class KasirController extends Controller
                     throw new \RuntimeException('Pembayaran ini sudah berhasil dikonfirmasi.');
                 }
 
-                if (($paymentMethod ?? $payment?->payment_method) === 'Bank Transfer' && !$payment?->transfer_proof_path) {
+                $cashierCreatedOrder = strtolower((string) $order->user?->role) === 'kasir';
+                if (($paymentMethod ?? $payment?->payment_method) === 'Bank Transfer'
+                    && !$payment?->transfer_proof_path
+                    && !$cashierCreatedOrder) {
                     throw new \RuntimeException('Bukti transfer belum dikirim. Minta pelanggan mengunggah bukti sebelum konfirmasi.');
                 }
                 if ($payment && $payment->attempts()->exists()) {
@@ -333,6 +342,13 @@ class KasirController extends Controller
                 }
                 if ($confirmedMethod === 'QRIS') {
                     throw new \RuntimeException('Pembayaran QRIS harus dibuat dan diverifikasi melalui kode QR Midtrans.');
+                }
+                $bankAccountSnapshot = $payment?->bank_account_snapshot;
+                if ($confirmedMethod === 'Bank Transfer' && (!$bankAccountSnapshot || $cashierCreatedOrder)) {
+                    $bankAccountSnapshot = collect($settings->bankAccounts())->firstWhere('id', (string) $bankAccountId);
+                    if (!$bankAccountSnapshot) {
+                        throw new \RuntimeException('Pilih rekening bank tujuan dari daftar yang tersedia sebelum mengonfirmasi transfer.');
+                    }
                 }
                 if ($payment && abs((float) $payment->amount - (float) $order->total) >= 0.01) {
                     throw new \RuntimeException('Nominal pembayaran tidak sesuai dengan total pesanan. Periksa detail pembayaran.');
@@ -363,6 +379,7 @@ class KasirController extends Controller
                         'paid_at' => now(),
                         'cashier_id' => $cashier?->id,
                         'cashier_name' => $cashier?->name,
+                        'bank_account_snapshot' => $bankAccountSnapshot,
                     ]);
                 } else {
                     Payment::create([
@@ -373,6 +390,7 @@ class KasirController extends Controller
                         'paid_at' => now(),
                         'cashier_id' => $cashier?->id,
                         'cashier_name' => $cashier?->name,
+                        'bank_account_snapshot' => $bankAccountSnapshot,
                     ]);
                 }
 

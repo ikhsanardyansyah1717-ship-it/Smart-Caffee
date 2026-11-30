@@ -1,9 +1,9 @@
 (function () {
-    const duration = 3000;
+    const duration = 4000;
     const timers = new WeakMap();
     const noticeSelector = '.alert, [role="alert"], [class*="-alert"], .toast.success, .transfer-feedback';
 
-    function dismissAfterThreeSeconds(element) {
+    function scheduleAutoDismiss(element) {
         if (!element || timers.has(element)) return;
         timers.set(element, window.setTimeout(() => {
             element.style.transition = 'opacity 180ms ease, transform 180ms ease, margin 180ms ease, padding 180ms ease';
@@ -15,8 +15,8 @@
 
     function scanNotices(root) {
         if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) return;
-        if (root.matches?.(noticeSelector)) dismissAfterThreeSeconds(root);
-        root.querySelectorAll?.(noticeSelector).forEach(dismissAfterThreeSeconds);
+        if (root.matches?.(noticeSelector)) scheduleAutoDismiss(root);
+        root.querySelectorAll?.(noticeSelector).forEach(scheduleAutoDismiss);
     }
 
     window.showAppNotification = function (message, type = 'info') {
@@ -41,7 +41,7 @@
         element.style.background = type === 'error' ? '#fff1ef' : '#edf7f0';
         element.style.color = type === 'error' ? '#a5372c' : '#28754a';
         element.style.opacity = '1';
-        dismissAfterThreeSeconds(element);
+        scheduleAutoDismiss(element);
     };
 
     scanNotices(document);

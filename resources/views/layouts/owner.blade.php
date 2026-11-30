@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="icon" type="image/png" sizes="256x256" href="{{ asset('favicon.png') }}?v=20261130d">
+    <link rel="alternate icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261130d">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Owner - Quattro Coffee')</title>
@@ -88,7 +90,7 @@
 </div>
 <script src="{{ asset('js/owner.js') }}?v=20261125-live-customer-search"></script>
 @stack('scripts')
-<script src="{{ asset('js/notifications.js') }}?v=20261124-notifications"></script>
+<script src="{{ asset('js/notifications.js') }}?v=20261130-auto-dismiss-4s"></script>
 <script>
 (() => {
     const messages = [

@@ -114,7 +114,7 @@ window.quattroFavoriteIds = [];
 window.quattroProducts = @json($products);
 </script>
 
-<script src="{{ asset('js/customer.js') }}?v=20261128-session-cart-reset"></script>
+<script src="{{ asset('js/customer.js') }}?v=20261130-customer-navigation-fast"></script>
 
 <script>
 

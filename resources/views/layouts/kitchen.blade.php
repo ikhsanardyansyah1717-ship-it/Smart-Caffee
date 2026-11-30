@@ -2,6 +2,8 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" type="image/png" sizes="256x256" href="{{ asset('favicon.png') }}?v=20261130d">
+    <link rel="alternate icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261130d">
 
     <meta charset="UTF-8">
 
@@ -201,7 +203,7 @@
 
 @stack('scripts')
 
-<script src="{{ asset('js/notifications.js') }}?v=20261125-global-motion"></script>
+<script src="{{ asset('js/notifications.js') }}?v=20261130-auto-dismiss-4s"></script>
     @vite('resources/js/app.js')
 </body>
 
