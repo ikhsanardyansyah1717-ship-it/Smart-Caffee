@@ -62,4 +62,4 @@ async function pollQuattroRevisions() {
 }
 
 pollQuattroRevisions();
-window.setInterval(pollQuattroRevisions, 4000);
+window.setInterval(pollQuattroRevisions, 15000);

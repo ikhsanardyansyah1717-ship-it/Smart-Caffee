@@ -132,6 +132,8 @@
                     src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500&auto=format&fit=crop"
                     class="promo-img"
                     alt="Cafe Latte"
+                    fetchpriority="high"
+                    decoding="async"
                 >
 
             </div>
@@ -164,6 +166,8 @@
                     src="https://images.unsplash.com/photo-1534778101976-62847782c213?w=500&auto=format&fit=crop"
                     class="promo-img"
                     alt="Cappuccino"
+                    loading="lazy"
+                    decoding="async"
                 >
 
             </div>
@@ -196,6 +200,8 @@
                     src="https://images.unsplash.com/photo-1485808191679-5f86510681a2?w=500&auto=format&fit=crop"
                     class="promo-img"
                     alt="Caramel Macchiato"
+                    loading="lazy"
+                    decoding="async"
                 >
 
             </div>
@@ -228,6 +234,8 @@
                     src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop"
                     class="promo-img"
                     alt="Americano"
+                    loading="lazy"
+                    decoding="async"
                 >
 
             </div>
@@ -448,15 +456,10 @@
     window.quattroProducts = @json($products);
 
 
-    console.log(
-        'Quattro Products:',
-        window.quattroProducts
-    );
-
 </script>
 
 
-<script src="{{ asset('js/customer.js') }}?v=20261130-customer-navigation-fast"></script>
+<script src="{{ asset('js/customer.js') }}?v=20261201-smooth-home-1"></script>
 {{-- =====================================================
     PROMO AUTO SLIDER
 ===================================================== --}}

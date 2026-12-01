@@ -142,8 +142,10 @@ const databaseProducts =
 const savedProductImageRequests = new Map();
 let savedProductImageObserver = null;
 
-function productImageAttributes(item) {
-    const loadingAttributes = 'loading="lazy" decoding="async"';
+function productImageAttributes(item, index = 0) {
+    const loading = Number(index) < 4 ? 'eager' : 'lazy';
+    const priority = Number(index) < 2 ? ' fetchpriority="high"' : '';
+    const loadingAttributes = `loading="${loading}" decoding="async"${priority}`;
     if (String(item.img || '').startsWith('/product-images/')) {
         const fallback = productImages[item.name] || '';
         return `data-product-src="${item.img}" data-fallback-src="${fallback}" ${loadingAttributes}`;
@@ -532,7 +534,7 @@ function renderMenu(items) {
 
     container.innerHTML =
 
-        items.map(item => {
+        items.map((item, index) => {
 
             const isFav =
                 appState.favorites.includes(item.id);
@@ -562,7 +564,7 @@ function renderMenu(items) {
 
                     <div class="menu-image-wrapper">
 
-                        <img ${productImageAttributes(item)} alt="${item.name}">
+                        <img ${productImageAttributes(item, index)} alt="${item.name}">
 
                         ${
                             !isAvailable
@@ -3110,16 +3112,16 @@ function finishCustomerHomeLoading() {
         });
     });
     const fontsReady = document.fonts?.ready || Promise.resolve();
-    const minimumVisibleMs = 1600;
+    const minimumVisibleMs = 420;
     const startedAt = Number(loader.dataset.startedAt) || performance.now();
 
     Promise.race([
         Promise.all([fontsReady, ...imageReady]),
-        new Promise(resolve => window.setTimeout(resolve, 1200))
+        new Promise(resolve => window.setTimeout(resolve, 350))
     ]).then(() => {
         requestAnimationFrame(() => requestAnimationFrame(() => {
             const remaining = Math.max(0, minimumVisibleMs - (performance.now() - startedAt));
-            window.setTimeout(() => loader.classList.add('is-hidden'), remaining + 220);
+            window.setTimeout(() => loader.classList.add('is-hidden'), remaining);
         }));
     });
 }

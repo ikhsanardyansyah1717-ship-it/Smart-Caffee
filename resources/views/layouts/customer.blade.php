@@ -29,7 +29,7 @@
     {{-- CSS Customer --}}
     <link
         rel="stylesheet"
-       href="{{ asset('css/customer.css') }}?v=20261130-home-background-3"
+       href="{{ asset('css/customer.css') }}?v=20261201-smooth-home-1"
     >
 
     {{-- CSS tambahan --}}
