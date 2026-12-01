@@ -76,6 +76,33 @@ class SiteSettingsService
             'Pilihan Anda: Anda dapat menghubungi pihak Quattro Coffee untuk meminta bantuan terkait informasi akun Anda. Menghapus data browser dapat menghapus favorit pengunjung yang tersimpan di perangkat tersebut.',
         ]);
     }
+
+    public function privacyPolicyUpdatedAt(): ?string
+    {
+        $updatedAt = $this->all()['privacy_policy_updated_at'] ?? null;
+
+        return is_string($updatedAt) && trim($updatedAt) !== '' ? $updatedAt : null;
+    }
+
+    public function termsOfService(): string
+    {
+        return trim((string) ($this->all()['terms_of_service'] ?? '')) ?: implode("\n\n", [
+            'Pemesanan: Pastikan pilihan menu, jumlah, catatan, dan informasi pemesan sudah benar sebelum mengirim pesanan. Pesanan diproses mengikuti jam operasional dan ketersediaan produk.',
+            'Harga dan pembayaran: Harga yang berlaku adalah harga yang ditampilkan saat pemesanan. Selesaikan pembayaran melalui metode yang tersedia dan simpan bukti pembayaran bila diperlukan.',
+            'Perubahan pesanan: Setelah pesanan mulai disiapkan, perubahan atau pembatalan mungkin tidak dapat dilakukan. Hubungi staf Quattro Coffee secepatnya jika ada kendala.',
+            'Riwayat dan ulasan: Riwayat membantu kamu memeriksa status pesanan. Ulasan hanya dapat diberikan untuk menu yang tercatat pada pesanan dan harus relevan serta sopan.',
+            'Penggunaan layanan: Gunakan akun dan fitur secara wajar. Jangan mengirim informasi palsu atau menyalahgunakan layanan.',
+            'Pembaruan: Ketentuan dapat diperbarui mengikuti perubahan layanan. Versi terbaru akan ditampilkan di halaman ini.',
+        ]);
+    }
+
+    public function termsOfServiceUpdatedAt(): ?string
+    {
+        $updatedAt = $this->all()['terms_of_service_updated_at'] ?? null;
+
+        return is_string($updatedAt) && trim($updatedAt) !== '' ? $updatedAt : null;
+    }
+
     public function homeBanners(): array
     {
         $defaults = [

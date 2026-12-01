@@ -76,6 +76,7 @@ Route::prefix('customer')->name('customer.')->group(function () {
     Route::get('/orders/history', [CustomerController::class, 'orderHistory'])->name('orders.history');
     Route::get('/profile', [CustomerController::class, 'profile'])->name('profile');
     Route::get('/privacy', [CustomerController::class, 'privacyPolicy'])->name('privacy');
+    Route::get('/terms', [CustomerController::class, 'termsOfService'])->name('terms');
 });
 Route::get('/customer/login', [AuthController::class, 'showLogin'])
     ->name('customer.login');
@@ -220,6 +221,7 @@ Route::middleware(['auth', 'role:owner'])
         Route::get('/settings', [OwnerSettingsController::class, 'edit'])->name('settings');
         Route::put('/settings', [OwnerSettingsController::class, 'update'])->name('settings.update');
         Route::put('/settings/privacy-policy', [OwnerSettingsController::class, 'updatePrivacyPolicy'])->name('settings.privacy-policy.update');
+        Route::put('/settings/terms-of-service', [OwnerSettingsController::class, 'updateTermsOfService'])->name('settings.terms-of-service.update');
         Route::get('/banners', [KasirBannerController::class, 'ownerEdit'])->name('banners.edit');
         Route::post('/banners', [KasirBannerController::class, 'ownerUpdate'])->name('banners.update');
         Route::resource('/employees', EmployeeController::class);

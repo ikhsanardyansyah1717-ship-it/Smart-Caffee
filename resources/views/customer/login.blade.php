@@ -31,6 +31,7 @@
         </svg>
         <span>Lanjutkan dengan Google</span>
     </a>
+    <p class="customer-wa-login__terms"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Dengan melanjutkan, saya menyetujui <a href="{{ route('customer.terms') }}">Ketentuan Layanan</a> dan <a href="{{ route('customer.privacy') }}">Kebijakan Privasi</a> Quattro Coffee.</p>
     <p class="customer-google-login__note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Kata sandi Google tidak disimpan di Quattro.</p>
     @if (session('google_login_error'))
         <div class="customer-wa-login__state is-error" role="alert">
@@ -42,7 +43,6 @@
         <i class="fa-solid fa-arrow-right"></i>
         Lihat menu sebagai tamu
     </a>
-    <p class="customer-wa-login__terms">Dengan melanjutkan, kamu menyetujui <a href="{{ route('customer.privacy') }}">Kebijakan Privasi</a> Quattro Coffee.</p>
 @push('styles')
 <style>
 /* =====================================================
@@ -410,6 +410,8 @@
 .customer-google-login__note i { margin-right: 5px; color: #8b5727; }
 
 @media (max-width: 480px) { .customer-wa-login { padding-inline: 18px; } .customer-wa-login__art { height: 190px; } }
+.customer-wa-login__terms { flex: 0 0 auto; margin: 14px auto 0; padding: 11px 14px; border: 1px solid #eee4d7; border-radius: 12px; background: rgba(255,255,255,.72); }
+.customer-google-login__button { margin-top: 14px; }
 
 </style>
 @endpush

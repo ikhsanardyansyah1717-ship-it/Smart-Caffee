@@ -268,7 +268,18 @@ class CustomerController extends Controller
 
     public function privacyPolicy(SiteSettingsService $settings): View
     {
-        return view('customer.privacy', ['privacyPolicy' => $settings->privacyPolicy()]);
+        return view('customer.privacy', [
+            'privacyPolicy' => $settings->privacyPolicy(),
+            'privacyPolicyUpdatedAt' => $settings->privacyPolicyUpdatedAt(),
+        ]);
+    }
+
+    public function termsOfService(SiteSettingsService $settings): View
+    {
+        return view('customer.terms', [
+            'termsOfService' => $settings->termsOfService(),
+            'termsOfServiceUpdatedAt' => $settings->termsOfServiceUpdatedAt(),
+        ]);
     }
 
     public function productReviews(Product $product)

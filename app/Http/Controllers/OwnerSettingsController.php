@@ -15,6 +15,7 @@ class OwnerSettingsController extends Controller
             'bank' => $settings->bankDetails(),
             'bankAccounts' => $settings->bankAccounts(),
             'privacyPolicy' => $settings->privacyPolicy(),
+            'termsOfService' => $settings->termsOfService(),
         ]);
     }
 
@@ -61,8 +62,23 @@ class OwnerSettingsController extends Controller
             'privacy_policy' => ['required', 'string', 'max:20000'],
         ]);
 
-        $settings->update($validated);
+        $settings->update(array_merge($validated, ['privacy_policy_updated_at' => now()->toIso8601String()]));
 
-        return redirect()->route('owner.settings')->with('success', 'Privacy Policy berhasil diperbarui.');
+        return redirect()->route('owner.settings')
+            ->with('success', 'Kebijakan Privasi berhasil diperbarui.')
+            ->with('active_document', 'privacy');
+    }
+
+    public function updateTermsOfService(Request $request, SiteSettingsService $settings)
+    {
+        $validated = $request->validate([
+            'terms_of_service' => ['required', 'string', 'max:20000'],
+        ]);
+
+        $settings->update(array_merge($validated, ['terms_of_service_updated_at' => now()->toIso8601String()]));
+
+        return redirect()->route('owner.settings')
+            ->with('success', 'Ketentuan Layanan berhasil diperbarui.')
+            ->with('active_document', 'terms');
     }
 }
