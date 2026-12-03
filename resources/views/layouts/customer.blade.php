@@ -29,7 +29,7 @@
     {{-- CSS Customer --}}
     <link
         rel="stylesheet"
-       href="{{ asset('css/customer.css') }}?v=20261201-privacy-terms-modern-2"
+       href="{{ asset('css/customer.css') }}?v=20261201-responsive-menu-2"
     >
 
     {{-- CSS tambahan --}}

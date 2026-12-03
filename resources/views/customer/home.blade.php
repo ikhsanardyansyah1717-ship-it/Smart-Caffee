@@ -459,7 +459,7 @@
 </script>
 
 
-<script src="{{ asset('js/customer.js') }}?v=20261201-smooth-home-1"></script>
+<script src="{{ asset('js/customer.js') }}?v=20261201-responsive-menu-2"></script>
 {{-- =====================================================
     PROMO AUTO SLIDER
 ===================================================== --}}

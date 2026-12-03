@@ -862,6 +862,13 @@ function getConfiguredPrice(product, options = {}) {
     return Number(product.price) || 0;
 }
 
+function syncProductDetailViewport(modal) {
+    const viewport = window.visualViewport;
+    const height = viewport?.height || window.innerHeight;
+    const top = viewport?.offsetTop || 0;
+    modal.style.setProperty('--detail-viewport-height', `${Math.round(height)}px`);
+    modal.style.setProperty('--detail-viewport-top', `${Math.round(top)}px`);
+}
 function openProductDetail(menuId) {
     const product = appState.menu.find(item => Number(item.id) === Number(menuId));
     if (!product || !product.is_available) {
@@ -885,6 +892,16 @@ function openProductDetail(menuId) {
     updateProductDetailPrice();
 
     const modal = document.getElementById('product-detail-modal');
+    syncProductDetailViewport(modal);
+    if (!modal.dataset.viewportSyncBound) {
+        const syncOpenModal = () => {
+            if (modal.classList.contains('is-open')) syncProductDetailViewport(modal);
+        };
+        window.addEventListener('resize', syncOpenModal, { passive: true });
+        window.visualViewport?.addEventListener('resize', syncOpenModal, { passive: true });
+        window.visualViewport?.addEventListener('scroll', syncOpenModal, { passive: true });
+        modal.dataset.viewportSyncBound = 'true';
+    }
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('product-detail-open');
